@@ -89,3 +89,20 @@ It reuses the same cleaning and feature sets and writes to `results/robustness/`
 - `log_salary_nested_tests.csv` and `bigfive_log_salary_coefs.csv`: continuous log(CTC) outcome. Gives ΔR², a joint Wald test with HC3 robust standard errors, and % salary change per 1 SD of each trait.
 
 The inference design pools categories with fewer than 30 rows and drops binary columns with fewer than 30 ones. It also drops near-collinear controls (R² > 0.99); in AMEO, `Degree = mca` and Specialization "computer application" differ by one person. The dropped columns are listed in the output, and none of them is a Big Five trait.
+
+## Follow-up checks (`ameo_followup.py`) and figures (`ameo_figures.py`)
+
+These are the three checks from Project Update II. Run them after the robustness script; they take about 7.5 minutes:
+
+```bash
+python ameo_followup.py --data train.xlsx --out results/followup
+python ameo_figures.py --results results --out results/figures
+```
+
+`ameo_followup.py` writes the following to `results/followup/`:
+
+- `personality_alone_auc.csv` and `personality_alone_logit.json`: Big Five only versus chance and versus sets A, B and C, using 10x5 CV, plus a likelihood-ratio test of the Big-Five-only logit.
+- `college_disjoint_deltas.csv`: the same paired with/without Big Five deltas, but using StratifiedGroupKFold on `CollegeID`, so test students always come from colleges not seen in training.
+- `power_summary.csv` and `power_simulations.csv`: a semi-synthetic power check. Labels are simulated from the fitted C + Big Five logit with the Big Five effect scaled by 0 to 3, and the file records how often the CV AUC test and the LR test detect it. Multiplier 0 gives the false-positive rate.
+
+`ameo_figures.py` only reads the saved CSVs and writes `fig1` to `fig5` to `results/figures/`. `REPORT_DRAFT.md` contains the methods, results and limitations write-up based on these outputs.

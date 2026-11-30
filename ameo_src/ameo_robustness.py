@@ -61,7 +61,7 @@ def corrected_ttest(diffs, n_train, n_test):
     return mean, mean - half, mean + half, 2 * stats.t.sf(abs(t), j - 1)
 
 
-def cv_scores(X, y, models, set_names, splitter, scoring_for, n_jobs, label):
+def cv_scores(X, y, models, set_names, splitter, scoring_for, n_jobs, label, verbose=True):
     rows = []
     for name, model in models.items():
         scoring = scoring_for(model)
@@ -70,7 +70,8 @@ def cv_scores(X, y, models, set_names, splitter, scoring_for, n_jobs, label):
             t0 = time.time()
             cv = cross_validate(pipeline(model, nums, cats), X, y, cv=splitter,
                                 scoring=scoring, n_jobs=n_jobs, error_score='raise')
-            print(f'  [{label}] {name}: {s} ({time.time() - t0:.0f}s)', flush=True)
+            if verbose:
+                print(f'  [{label}] {name}: {s} ({time.time() - t0:.0f}s)', flush=True)
             for i in range(len(cv['fit_time'])):
                 row = {'outcome': label, 'model': name, 'set': s, 'split': i}
                 for m in scoring:

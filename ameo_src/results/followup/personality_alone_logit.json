@@ -1,0 +1,20 @@
+{
+  "lr_chi2_vs_intercept": 105.39936964856315,
+  "df": 5,
+  "p_value": 3.838797661256214e-21,
+  "mcfadden_pseudo_r2": 0.01908065861077224,
+  "odds_ratio_per_sd": {
+    "conscientiousness": 0.7972305241908024,
+    "agreeableness": 1.3738163756532258,
+    "extraversion": 0.9234957437097018,
+    "nueroticism": 0.8116945497443384,
+    "openess_to_experience": 0.9000070783401954
+  },
+  "p_value_wald": {
+    "conscientiousness": 1.1201638879894224e-08,
+    "agreeableness": 7.301882622667348e-13,
+    "extraversion": 0.03439024921037282,
+    "nueroticism": 1.662540826613964e-09,
+    "openess_to_experience": 0.011356426527331112
+  }
+}
