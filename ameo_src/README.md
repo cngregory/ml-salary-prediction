@@ -105,4 +105,32 @@ python ameo_figures.py --results results --out results/figures
 - `college_disjoint_deltas.csv`: the same paired with/without Big Five deltas, but using StratifiedGroupKFold on `CollegeID`, so test students always come from colleges not seen in training.
 - `power_summary.csv` and `power_simulations.csv`: a semi-synthetic power check. Labels are simulated from the fitted C + Big Five logit with the Big Five effect scaled by 0 to 3, and the file records how often the CV AUC test and the LR test detect it. Multiplier 0 gives the false-positive rate.
 
-`ameo_figures.py` only reads the saved CSVs and writes `fig1` to `fig5` to `results/figures/`. `REPORT_DRAFT.md` contains the methods, results and limitations write-up based on these outputs.
+## Extensions (`ameo_extensions.py`)
+
+These cover who personality matters for, and how large a sample would be needed. The subgroup part takes about 20 seconds and the sample-size part about 40 minutes. Use `--skip-subgroups` or `--skip-sample-size` to run one part only.
+
+```bash
+python ameo_extensions.py --data train.xlsx --out results/extensions
+```
+
+- `subgroup_cv_deltas.csv`: the C + Big Five vs C comparison within college tier and within specialization family (CS/IT, Electronics/Electrical, Other). The family mapping is saved in `extensions_metadata.json`.
+- `subgroup_interaction_tests.csv`: the direct test of whether the Big Five effect differs between subgroups, using a logit LR test and a log-salary HC3 Wald test on the Big Five × subgroup terms.
+- `subgroup_trait_effects.csv`: the % salary change per SD of each trait within each subgroup.
+- `sample_size_power.csv` and `sample_size_simulations.csv`: detection rates at N = 2,000 to 25,000, with the true effect at its estimated size and with no effect. `extensions_metadata.json` reports the interpolated N needed for 80% CV power.
+
+## Synthetic vs real (`synthetic_vs_real.py`)
+
+This takes about 1.5 minutes:
+
+```bash
+python synthetic_vs_real.py --ameo train.xlsx --synthetic ../data/education_career_success.csv --out results/synthetic_vs_real
+```
+
+It runs the same matched with/without comparison on the synthetic dataset (academic + experiential + field of study, with and without Soft_Skills_Score and Networking_Score) and on AMEO (C, with and without the Big Five).
+
+- `data_diagnostics.csv`: duplicate profiles, correlations with log salary, the R² of each soft-skill measure on the other predictors, and the first principal component share.
+- `matched_ablation.csv`: 10x5 CV deltas for random CV, the synthetic median cutoff, and synthetic duplicate-aware CV, where identical profiles are kept on the same side of every split.
+- `nested_tests.csv`: the in-sample logit LR test and log-salary ΔR² for each dataset.
+- `ameo_n400_subsamples.csv`: 200 class-stratified AMEO subsamples of 400 students, to match the synthetic sample size.
+
+`ameo_figures.py` only reads the saved CSVs and writes `fig1` to `fig9` to `results/figures/`. `REPORT_DRAFT.md` contains the methods, results and limitations write-up based on these outputs.
