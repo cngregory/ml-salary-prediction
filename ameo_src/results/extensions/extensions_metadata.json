@@ -1,0 +1,107 @@
+{
+  "rows": 3998,
+  "threshold_inr": 300000,
+  "seed": 42,
+  "subgroups": {
+    "college_tier": {
+      "Tier 2": 3701,
+      "Tier 1": 297
+    },
+    "specialization": {
+      "CS/IT": 2286,
+      "Electronics/Electrical": 1403,
+      "Other branches": 309
+    }
+  },
+  "specialization_families": {
+    "CS/IT": [
+      "computer and communication engineering",
+      "computer application",
+      "computer engineering",
+      "computer networking",
+      "computer science & engineering",
+      "computer science and technology",
+      "information & communication technology",
+      "information science",
+      "information science engineering",
+      "information technology"
+    ],
+    "Electronics/Electrical": [
+      "applied electronics and instrumentation",
+      "control and instrumentation engineering",
+      "electrical and power engineering",
+      "electrical engineering",
+      "electronics",
+      "electronics & instrumentation eng",
+      "electronics & telecommunications",
+      "electronics and communication engineering",
+      "electronics and computer engineering",
+      "electronics and electrical engineering",
+      "electronics and instrumentation engineering",
+      "electronics engineering",
+      "instrumentation and control engineering",
+      "instrumentation engineering",
+      "telecommunication engineering"
+    ],
+    "Other branches": [
+      "aeronautical engineering",
+      "automobile/automotive engineering",
+      "biomedical engineering",
+      "biotechnology",
+      "ceramic engineering",
+      "chemical engineering",
+      "civil engineering",
+      "computer science",
+      "embedded systems technology",
+      "industrial & management engineering",
+      "industrial & production engineering",
+      "industrial engineering",
+      "internal combustion engine",
+      "mechanical & production engineering",
+      "mechanical and automation",
+      "mechanical engineering",
+      "mechatronics",
+      "metallurgical engineering",
+      "other",
+      "polymer technology",
+      "power systems and automation"
+    ]
+  },
+  "runtime_seconds": 2473,
+  "versions": {
+    "python": "3.12.7",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "argv": [
+    "--data",
+    "train.xlsx",
+    "--out",
+    "results/extensions",
+    "--skip-subgroups",
+    "--sizes",
+    "2000,4000,6000,8000,10000,15000,25000",
+    "--sims",
+    "200"
+  ],
+  "sample_size": {
+    "sizes": [
+      2000,
+      4000,
+      6000,
+      8000,
+      10000,
+      15000,
+      25000
+    ],
+    "multipliers": [
+      0.0,
+      1.0
+    ],
+    "sims": 200,
+    "cv": "3x5",
+    "n_for_80pct_cv_power": 11642,
+    "n_for_80pct_lr_power": 2419
+  }
+}

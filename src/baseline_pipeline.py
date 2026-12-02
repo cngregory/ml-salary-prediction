@@ -1,7 +1,15 @@
+"""Synthetic dataset, step 1: academic-only baseline ("the baseline to beat").
+
+Target: High_Salary = Starting_Salary >= $75,000. Features: high-school GPA, SAT, university GPA.
+Logistic regression evaluated with 5-fold CV on the training set and on a 20% held-out test set
+(stratified 80/20 split, seed 42). Scaling is fit inside the pipeline to avoid leakage.
+
+Run from the repository root:  python src/baseline_pipeline.py
+Also run by the main notebook (notebooks/AMEO_personality_salary.ipynb, section 1).
+"""
 import os
 
 import pandas as pd
-import numpy as np
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline

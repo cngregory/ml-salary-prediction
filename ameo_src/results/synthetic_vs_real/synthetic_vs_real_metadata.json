@@ -1,0 +1,40 @@
+{
+  "synthetic_threshold": 75000,
+  "synthetic_median": 84000.0,
+  "ameo_threshold": 300000,
+  "positive_rates": {
+    "synthetic": 0.645,
+    "synthetic_median_cutoff": 0.525,
+    "AMEO": 0.5340170085042522
+  },
+  "synthetic_distinct_profiles": 147,
+  "ameo_subsamples": {
+    "n": 400,
+    "draws": 200,
+    "median_auc_delta": -0.004660582946996655,
+    "auc_delta_2.5pct": -0.012215634742103526,
+    "auc_delta_97.5pct": 0.009870155235669323,
+    "share_significant_gain": 0.0,
+    "share_significant_loss": 0.03,
+    "median_auc_base": 0.7459000148076036,
+    "synthetic_lr_auc_delta": 0.0030482338824123745,
+    "synthetic_lr_auc_base": 0.9707793541819911
+  },
+  "cv": "10x5",
+  "seed": 42,
+  "runtime_seconds": 91,
+  "versions": {
+    "python": "3.12.7",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "argv": [
+    "--ameo",
+    "train.xlsx",
+    "--synthetic",
+    "../data/education_career_success.csv",
+    "--out",
+    "results/synthetic_vs_real"
+  ]
+}

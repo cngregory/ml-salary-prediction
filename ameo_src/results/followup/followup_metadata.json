@@ -1,0 +1,33 @@
+{
+  "rows": 3998,
+  "threshold_inr": 300000,
+  "seed": 42,
+  "personality_alone_cv": "10x5 repeated stratified",
+  "college_disjoint_cv": "10x5 StratifiedGroupKFold on CollegeID",
+  "n_colleges": 1350,
+  "college_test_fold_size_mean": 799.6,
+  "power_sims_per_multiplier": 200,
+  "power_cv": "3x5",
+  "power_multipliers": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0
+  ],
+  "power_note": "multiplier scales the Big Five log-odds coefficients estimated in the real C + Big Five logit; 1 = estimated effect, 0 = no effect",
+  "runtime_seconds": 445,
+  "versions": {
+    "python": "3.12.7",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "argv": [
+    "--data",
+    "train.xlsx",
+    "--out",
+    "results/followup"
+  ]
+}

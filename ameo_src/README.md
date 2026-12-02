@@ -1,19 +1,29 @@
 # AMEO: Does Big Five personality add salary-prediction value?
 
-This standalone extension leaves your synthetic-data scripts unchanged. It tests incremental predictive value, without assuming personality must help. Big Five personality is a related construct, not an interchangeable measurement of all soft skills.
+Detailed notes on the AMEO scripts. **The main file of the project is
+`../notebooks/AMEO_personality_salary.ipynb`**, which runs all of these scripts' analyses in
+order. See the top-level `README.md` for setup. This analysis tests incremental predictive value
+without assuming personality must help. Big Five personality is a related construct, not an
+interchangeable measurement of all soft skills.
 
-## Run from your existing project
+## Running the scripts directly
 
-1. Copy `ameo_pipeline.py` into your project root.
-2. Download **train.xlsx** and **data_description_doc.xlsx** from https://zenodo.org/records/45735 and put them in `data/ameo/`. Keep the source files unchanged. The script uses labeled train.xlsx and creates its own holdout; do not combine it with the challenge test.xlsx.
-3. Install dependencies and run:
+The labeled AMEO data (`train.xlsx`, from https://zenodo.org/records/45735) is already in this
+folder. `test.xlsx` is the unlabeled challenge file and is not used. From `ameo_src/`, run the
+scripts in this order (each writes to `results/`):
 
 ```bash
-python -m pip install 'numpy>=1.24' 'pandas>=2.0' 'scikit-learn>=1.2' 'openpyxl>=3.1'
-python ameo_pipeline.py --data data/ameo/train.xlsx --out results/ameo --threshold-inr 300000
+python -m pip install -r ../requirements.txt
+python ameo_pipeline.py   --data train.xlsx --out results/ameo        # single 80/20 split (~1 min)
+python ameo_robustness.py --data train.xlsx --out results/robustness  # repeated CV, cutoffs (~2 min)
+python ameo_followup.py   --data train.xlsx --out results/followup    # alone, colleges, power (~7 min)
+python ameo_extensions.py --data train.xlsx --out results/extensions  # subgroups, sample size (~40 min)
+python synthetic_vs_real.py --ameo train.xlsx --synthetic ../data/education_career_success.csv \
+       --out results/synthetic_vs_real                                # (~1.5 min)
+python ameo_figures.py --results results --out results/figures       # figures from saved CSVs
 ```
 
-Annual Salary is CTC in INR, not US dollars. INR 300,000 (3 lakh/year) is a fixed illustrative cutoff chosen before model fitting, not an optimized economic definition of high salary. Confirm this choice with your team before the definitive experiment. Changing it changes the question. Do not tune the cutoff based on holdout scores. All displayed SVM scores are decision margins, not probabilities. Default model decision thresholds are used without holdout tuning.
+Annual Salary is CTC in INR, not US dollars. INR 300,000 (3 lakh/year) is a fixed illustrative cutoff chosen before model fitting, not an optimized economic definition of high salary. Changing it changes the question. Do not tune the cutoff based on holdout scores. All displayed SVM scores are decision margins, not probabilities. Default model decision thresholds are used without holdout tuning.
 
 ## Comparisons
 
@@ -89,3 +99,48 @@ It reuses the same cleaning and feature sets and writes to `results/robustness/`
 - `log_salary_nested_tests.csv` and `bigfive_log_salary_coefs.csv`: continuous log(CTC) outcome. Gives ΔR², a joint Wald test with HC3 robust standard errors, and % salary change per 1 SD of each trait.
 
 The inference design pools categories with fewer than 30 rows and drops binary columns with fewer than 30 ones. It also drops near-collinear controls (R² > 0.99); in AMEO, `Degree = mca` and Specialization "computer application" differ by one person. The dropped columns are listed in the output, and none of them is a Big Five trait.
+
+## Follow-up checks (`ameo_followup.py`) and figures (`ameo_figures.py`)
+
+These are the three checks from Project Update II. Run them after the robustness script; they take about 7.5 minutes:
+
+```bash
+python ameo_followup.py --data train.xlsx --out results/followup
+python ameo_figures.py --results results --out results/figures
+```
+
+`ameo_followup.py` writes the following to `results/followup/`:
+
+- `personality_alone_auc.csv` and `personality_alone_logit.json`: Big Five only versus chance and versus sets A, B and C, using 10x5 CV, plus a likelihood-ratio test of the Big-Five-only logit.
+- `college_disjoint_deltas.csv`: the same paired with/without Big Five deltas, but using StratifiedGroupKFold on `CollegeID`, so test students always come from colleges not seen in training.
+- `power_summary.csv` and `power_simulations.csv`: a semi-synthetic power check. Labels are simulated from the fitted C + Big Five logit with the Big Five effect scaled by 0 to 3, and the file records how often the CV AUC test and the LR test detect it. Multiplier 0 gives the false-positive rate.
+
+## Extensions (`ameo_extensions.py`)
+
+These cover who personality matters for, and how large a sample would be needed. The subgroup part takes about 20 seconds and the sample-size part about 40 minutes. Use `--skip-subgroups` or `--skip-sample-size` to run one part only.
+
+```bash
+python ameo_extensions.py --data train.xlsx --out results/extensions
+```
+
+- `subgroup_cv_deltas.csv`: the C + Big Five vs C comparison within college tier and within specialization family (CS/IT, Electronics/Electrical, Other). The family mapping is saved in `extensions_metadata.json`.
+- `subgroup_interaction_tests.csv`: the direct test of whether the Big Five effect differs between subgroups, using a logit LR test and a log-salary HC3 Wald test on the Big Five × subgroup terms.
+- `subgroup_trait_effects.csv`: the % salary change per SD of each trait within each subgroup.
+- `sample_size_power.csv` and `sample_size_simulations.csv`: detection rates at N = 2,000 to 25,000, with the true effect at its estimated size and with no effect. `extensions_metadata.json` reports the interpolated N needed for 80% CV power.
+
+## Synthetic vs real (`synthetic_vs_real.py`)
+
+This takes about 1.5 minutes:
+
+```bash
+python synthetic_vs_real.py --ameo train.xlsx --synthetic ../data/education_career_success.csv --out results/synthetic_vs_real
+```
+
+It runs the same matched with/without comparison on the synthetic dataset (academic + experiential + field of study, with and without Soft_Skills_Score and Networking_Score) and on AMEO (C, with and without the Big Five).
+
+- `data_diagnostics.csv`: duplicate profiles, correlations with log salary, the R² of each soft-skill measure on the other predictors, and the first principal component share.
+- `matched_ablation.csv`: 10x5 CV deltas for random CV, the synthetic median cutoff, and synthetic duplicate-aware CV, where identical profiles are kept on the same side of every split.
+- `nested_tests.csv`: the in-sample logit LR test and log-salary ΔR² for each dataset.
+- `ameo_n400_subsamples.csv`: 200 class-stratified AMEO subsamples of 400 students, to match the synthetic sample size.
+
+`ameo_figures.py` only reads the saved CSVs and writes `fig1` to `fig9` to `results/figures/`. `REPORT_DRAFT.md` contains the methods, results and limitations write-up based on these outputs.
