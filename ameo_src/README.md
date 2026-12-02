@@ -1,19 +1,29 @@
 # AMEO: Does Big Five personality add salary-prediction value?
 
-This standalone extension leaves your synthetic-data scripts unchanged. It tests incremental predictive value, without assuming personality must help. Big Five personality is a related construct, not an interchangeable measurement of all soft skills.
+Detailed notes on the AMEO scripts. **The main file of the project is
+`../notebooks/AMEO_personality_salary.ipynb`**, which runs all of these scripts' analyses in
+order. See the top-level `README.md` for setup. This analysis tests incremental predictive value
+without assuming personality must help. Big Five personality is a related construct, not an
+interchangeable measurement of all soft skills.
 
-## Run from your existing project
+## Running the scripts directly
 
-1. Copy `ameo_pipeline.py` into your project root.
-2. Download **train.xlsx** and **data_description_doc.xlsx** from https://zenodo.org/records/45735 and put them in `data/ameo/`. Keep the source files unchanged. The script uses labeled train.xlsx and creates its own holdout; do not combine it with the challenge test.xlsx.
-3. Install dependencies and run:
+The labeled AMEO data (`train.xlsx`, from https://zenodo.org/records/45735) is already in this
+folder. `test.xlsx` is the unlabeled challenge file and is not used. From `ameo_src/`, run the
+scripts in this order (each writes to `results/`):
 
 ```bash
-python -m pip install 'numpy>=1.24' 'pandas>=2.0' 'scikit-learn>=1.2' 'openpyxl>=3.1'
-python ameo_pipeline.py --data data/ameo/train.xlsx --out results/ameo --threshold-inr 300000
+python -m pip install -r ../requirements.txt
+python ameo_pipeline.py   --data train.xlsx --out results/ameo        # single 80/20 split (~1 min)
+python ameo_robustness.py --data train.xlsx --out results/robustness  # repeated CV, cutoffs (~2 min)
+python ameo_followup.py   --data train.xlsx --out results/followup    # alone, colleges, power (~7 min)
+python ameo_extensions.py --data train.xlsx --out results/extensions  # subgroups, sample size (~40 min)
+python synthetic_vs_real.py --ameo train.xlsx --synthetic ../data/education_career_success.csv \
+       --out results/synthetic_vs_real                                # (~1.5 min)
+python ameo_figures.py --results results --out results/figures       # figures from saved CSVs
 ```
 
-Annual Salary is CTC in INR, not US dollars. INR 300,000 (3 lakh/year) is a fixed illustrative cutoff chosen before model fitting, not an optimized economic definition of high salary. Confirm this choice with your team before the definitive experiment. Changing it changes the question. Do not tune the cutoff based on holdout scores. All displayed SVM scores are decision margins, not probabilities. Default model decision thresholds are used without holdout tuning.
+Annual Salary is CTC in INR, not US dollars. INR 300,000 (3 lakh/year) is a fixed illustrative cutoff chosen before model fitting, not an optimized economic definition of high salary. Changing it changes the question. Do not tune the cutoff based on holdout scores. All displayed SVM scores are decision margins, not probabilities. Default model decision thresholds are used without holdout tuning.
 
 ## Comparisons
 

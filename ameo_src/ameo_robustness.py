@@ -62,6 +62,7 @@ def corrected_ttest(diffs, n_train, n_test):
 
 
 def cv_scores(X, y, models, set_names, splitter, scoring_for, n_jobs, label, verbose=True):
+    """Cross-validate every (model, feature set) on the same splits; one row per split."""
     rows = []
     for name, model in models.items():
         scoring = scoring_for(model)
@@ -82,6 +83,7 @@ def cv_scores(X, y, models, set_names, splitter, scoring_for, n_jobs, label, ver
 
 
 def paired_deltas(scores, pairs, n_train, n_test):
+    """Paired with-minus-without Big Five deltas per metric, with corrected t-test CIs and p-values."""
     rows = []
     metrics = [c for c in scores.columns if c not in ('outcome', 'model', 'set', 'split')]
     for (label, model), g in scores.groupby(['outcome', 'model'], sort=False):
@@ -149,6 +151,7 @@ def nested_designs(df, pair):
 
 
 def nested_logit(df, y, pair, label):
+    """Likelihood-ratio test of the Big Five terms in nested logits, plus odds ratios per SD."""
     X_base, X_full, big5_cols, dropped = nested_designs(df, pair)
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
@@ -173,6 +176,7 @@ def nested_logit(df, y, pair, label):
 
 
 def nested_ols(df, log_salary, pair):
+    """Log-salary OLS with HC3 errors: delta R2, robust Wald test and % salary change per SD."""
     X_base, X_full, big5_cols, dropped = nested_designs(df, pair)
     rb = sm.OLS(log_salary, X_base).fit(cov_type='HC3')
     rf = sm.OLS(log_salary, X_full).fit(cov_type='HC3')
@@ -195,6 +199,7 @@ def nested_ols(df, log_salary, pair):
 
 
 def main():
+    """Parse arguments, run repeated CV and nested tests for every cutoff, and save the outputs."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--data', required=True, help='Labeled Zenodo train.xlsx')
     parser.add_argument('--out', default='results/robustness')
@@ -221,6 +226,7 @@ def main():
                   'SVM_RBF': SVC(random_state=seed)}
 
     def clf_scoring(model):
+        """Scoring dict: AUC and F1, plus log-loss and Brier when the model gives probabilities."""
         s = {'auc': 'roc_auc', 'f1': 'f1'}
         if hasattr(model, 'predict_proba'):  # SVC without probability=True has no calibrated scores
             s.update({'log_loss': 'neg_log_loss', 'brier': 'neg_brier_score'})

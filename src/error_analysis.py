@@ -1,19 +1,26 @@
+"""Synthetic dataset, step 3: error analysis of the full random-forest model.
+
+Fits the set-C random forest on the same 80/20 split, lists the misclassified test students with
+their key features and predicted probability, and ranks features by impurity importance.
+
+Run from the repository root:  python src/error_analysis.py
+Also run by the main notebook (notebooks/AMEO_personality_salary.ipynb, section 1).
+"""
 import os
 
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 
 SEED = 42
 
 
 def run_error_analysis(data_path: str):
+    """Fit the full random forest on the 80/20 split, list misclassified test students and rank feature importances."""
     df = pd.read_csv(data_path)
     df['High_Salary'] = (df['Starting_Salary'] >= 75000).astype(int)
 

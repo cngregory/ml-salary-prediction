@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 .DS_Store
+
+ameo_src/notebook_results/
+ml-salary-prediction-code.zip

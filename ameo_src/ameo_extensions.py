@@ -38,8 +38,8 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ameo_pipeline import BIG5, load_data  # noqa: E402
-from ameo_robustness import (PRIMARY_PAIR, corrected_ttest, cv_scores,  # noqa: E402
-                             design_matrix, nested_designs, paired_deltas)
+from ameo_robustness import (PRIMARY_PAIR, cv_scores, design_matrix,  # noqa: E402
+                             nested_designs, paired_deltas)
 from ameo_followup import wilson  # noqa: E402
 
 CS_IT = {'computer science & engineering', 'information technology', 'computer engineering',
@@ -49,6 +49,7 @@ CS_IT = {'computer science & engineering', 'information technology', 'computer e
 
 
 def spec_family(s):
+    """Map a specialization name to CS/IT, Electronics/Electrical or Other branches."""
     if s in CS_IT:
         return 'CS/IT'
     if isinstance(s, str) and ('electr' in s or 'telecom' in s or 'instrument' in s):
@@ -57,6 +58,7 @@ def spec_family(s):
 
 
 def subgroup_cv(df, y, groups, models, folds, repeats, seed, n_jobs, label):
+    """Run the paired C vs C + Big Five CV comparison separately inside each subgroup."""
     rows = []
     for g in sorted(groups.dropna().unique()):
         mask = (groups == g).to_numpy()
@@ -137,11 +139,13 @@ def interaction_tests(df, y, log_salary, groups, label):
 
 
 def _full_set():
+    """Return the (numeric, categorical) columns of the C + Big Five feature set."""
     from ameo_pipeline import SETS
     return SETS[PRIMARY_PAIR[1]]
 
 
 def sample_size_power(df, y, sizes, multipliers, n_sims, folds, repeats, seed, n_jobs):
+    """Simulate labels at several sample sizes and record how often each test detects the Big Five effect."""
     X_base, X_full, big5_cols, _ = nested_designs(df, PRIMARY_PAIR)
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
@@ -205,6 +209,7 @@ def n_for_power(summary, target=0.8, col='cv_detection_rate'):
 
 
 def main():
+    """Parse arguments, run the subgroup and sample-size analyses, and save their outputs."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--data', required=True, help='Labeled Zenodo train.xlsx')

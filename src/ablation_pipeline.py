@@ -1,7 +1,17 @@
+"""Synthetic dataset, step 2: feature ablation (original design).
+
+Compares feature sets A (academic), B (A + experiential: internships, projects, certifications)
+and C (B + soft skills, networking and field of study) for logistic regression, random forest and
+RBF SVM, with 5-fold CV and a 20% held-out test set (same split as the baseline).
+Note: set C adds field of study together with soft skills, so it does not isolate soft skills;
+ameo_src/synthetic_vs_real.py repeats the comparison with a matched design.
+
+Run from the repository root:  python src/ablation_pipeline.py
+Also run by the main notebook (notebooks/AMEO_personality_salary.ipynb, section 1).
+"""
 import os
 
 import pandas as pd
-import numpy as np
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
@@ -9,7 +19,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
-from sklearn.metrics import f1_score, roc_auc_score, accuracy_score
+from sklearn.metrics import f1_score, roc_auc_score
 
 SEED = 42
 

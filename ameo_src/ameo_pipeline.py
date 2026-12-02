@@ -39,6 +39,7 @@ SETS = {
 
 
 def load_data(path):
+    """Load and clean AMEO (missing codes, GPA scale, duplicates); return the data and a cleaning audit."""
     df = pd.read_csv(path) if Path(path).suffix.lower() == '.csv' else pd.read_excel(path)
     df.columns = df.columns.astype(str).str.strip()
     aliases = {'CollegeGPA': 'collegeGPA', 'neuroticism': 'nueroticism',
@@ -80,6 +81,7 @@ def load_data(path):
 
 
 def pipeline(model, nums, cats):
+    """Model pipeline: median imputation + missing flags + scaling for numerics, one-hot for categoricals."""
     numeric = Pipeline([('impute', SimpleImputer(strategy='median', add_indicator=True,
                                                 keep_empty_features=True)),
                         ('scale', StandardScaler())])
@@ -93,11 +95,13 @@ def pipeline(model, nums, cats):
 
 
 def score_vector(pipe, X):
+    """Ranking scores for AUC: predicted probabilities, or SVM decision margins."""
     return (pipe.predict_proba(X)[:, 1] if hasattr(pipe, 'predict_proba')
             else pipe.decision_function(X))
 
 
 def metrics(y, pred, score):
+    """Accuracy, balanced accuracy, F1 and AUC for one set of predictions."""
     return {'accuracy': accuracy_score(y, pred),
             'balanced_accuracy': balanced_accuracy_score(y, pred),
             'f1': f1_score(y, pred, zero_division=0), 'auc': roc_auc_score(y, score)}
@@ -117,6 +121,7 @@ def bootstrap_delta(y, base, full, seed, repeats):
 
 
 def main():
+    """Parse arguments, run the single 80/20-split ablation, and save its outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', required=True, help='Labeled Zenodo train.xlsx or matching CSV')
     parser.add_argument('--out', default='results/ameo')

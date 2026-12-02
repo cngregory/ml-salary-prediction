@@ -52,6 +52,7 @@ ALONE_SETS = ['BigFive_only', 'A_academic', 'B_academic_context',
 
 
 def make_models(seed):
+    """Return the three fixed (untuned) classifiers used throughout the project."""
     return {'LogisticRegression': LogisticRegression(max_iter=3000, random_state=seed),
             'RandomForest': RandomForestClassifier(n_estimators=200, max_depth=5, n_jobs=1,
                                                    random_state=seed),
@@ -59,10 +60,12 @@ def make_models(seed):
 
 
 def auc_only(model):
+    """Scoring dict for cv_scores: ROC AUC only."""
     return {'auc': 'roc_auc'}
 
 
 def personality_alone(df, y, models, splitter, n_train, n_test, n_jobs):
+    """CV AUC of Big Five only and of sets A/B/C, plus an LR test of a Big-Five-only logit."""
     scores = cv_scores(df, y, models, ALONE_SETS, splitter, auc_only, n_jobs, 'personality_alone')
     rows = []
     for (model, s), g in scores.groupby(['model', 'set'], sort=False):
@@ -83,6 +86,7 @@ def personality_alone(df, y, models, splitter, n_train, n_test, n_jobs):
 
 
 def college_splits(df, y, folds, repeats, seed):
+    """Build 10x5 StratifiedGroupKFold splits on CollegeID so no college is in both train and test."""
     groups = df.CollegeID.to_numpy()
     splits = []
     for r in range(repeats):
@@ -141,6 +145,7 @@ def power_check(df, y, multipliers, n_sims, folds, repeats, seed, n_jobs):
 
 
 def wilson(k, n, z=1.96):
+    """Wilson score 95% interval for k successes out of n trials."""
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
@@ -148,6 +153,7 @@ def wilson(k, n, z=1.96):
 
 
 def main():
+    """Parse arguments, run the three follow-up checks, and save their outputs."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--data', required=True, help='Labeled Zenodo train.xlsx')

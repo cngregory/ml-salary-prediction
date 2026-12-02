@@ -43,7 +43,7 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ameo_pipeline import BIG5, SETS, load_data  # noqa: E402
-from ameo_robustness import corrected_ttest, cv_scores, design_matrix, paired_deltas  # noqa: E402
+from ameo_robustness import cv_scores, design_matrix, paired_deltas  # noqa: E402
 
 SYN_ACADEMIC = ['High_School_GPA', 'SAT_Score', 'University_GPA']
 SYN_EXPERIENTIAL = ['Internships_Completed', 'Projects_Completed', 'Certifications']
@@ -64,6 +64,7 @@ DATASETS = {
 
 
 def make_models(seed):
+    """Return the three fixed classifiers (same settings as the AMEO analysis)."""
     return {'LogisticRegression': LogisticRegression(max_iter=3000, random_state=seed),
             'RandomForest': RandomForestClassifier(n_estimators=200, max_depth=5, n_jobs=1,
                                                    random_state=seed),
@@ -71,12 +72,12 @@ def make_models(seed):
 
 
 def diagnostics(name, df, spec):
+    """Structure diagnostics: duplicates, correlations with log salary, collinearity, first-PC share."""
     nums, cats = SETS[spec['full']]
     log_sal = np.log(df[spec['salary']])
     r = df[nums].corrwith(log_sal)
     Z = df[nums].apply(lambda c: (c - c.mean()) / c.std()).fillna(0).to_numpy()
     eig = np.sort(np.linalg.eigvalsh(np.cov(Z, rowvar=False)))[::-1]
-    soft = df[spec['soft']]
     other = [c for c in nums if c not in spec['soft']]
     cross = df[other + spec['soft']].corr().loc[spec['soft'], other].abs().to_numpy().mean()
     # How much of each soft-skill measure is already explained by the other predictors?
@@ -98,6 +99,7 @@ def diagnostics(name, df, spec):
 
 
 def ablation(name, df, y, spec, models, splitter, n_train, n_test, n_jobs, label):
+    """Paired CV comparison of the base and full sets, plus the soft-skills-only AUC."""
     sets = [spec['alone'], spec['base'], spec['full']]
     sc = cv_scores(df, y, models, sets, splitter, lambda m: {'auc': 'roc_auc'}, n_jobs, label,
                    verbose=False)
@@ -111,6 +113,7 @@ def ablation(name, df, y, spec, models, splitter, n_train, n_test, n_jobs, label
 
 
 def nested_tests(name, df, y, spec):
+    """In-sample logit LR test and log-salary delta R2 for adding the soft-skill measures."""
     X_full, dropped = design_matrix(df, *SETS[spec['full']])
     soft = [c for c in X_full.columns if c in spec['soft']]
     X_base = X_full.drop(columns=soft)
@@ -138,6 +141,7 @@ def nested_tests(name, df, y, spec):
 
 
 def ameo_subsamples(ameo, y, n_sub, draws, folds, repeats, seed, n_jobs):
+    """Repeat the AMEO comparison on random class-stratified subsamples of n_sub students."""
     spec = DATASETS['AMEO']
     model = {'LogisticRegression': LogisticRegression(max_iter=3000, random_state=seed)}
     rng = np.random.default_rng(seed)
@@ -160,6 +164,7 @@ def ameo_subsamples(ameo, y, n_sub, draws, folds, repeats, seed, n_jobs):
 
 
 def main():
+    """Parse arguments, run the synthetic vs real comparison, and save its outputs."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--ameo', required=True)

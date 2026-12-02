@@ -37,6 +37,7 @@ plt.rcParams.update({
 
 
 def zero_line(ax, x=0):
+    """Draw the vertical reference line at x (no change)."""
     ax.axvline(x, color=INK2, lw=1, zorder=1)
 
 
@@ -82,6 +83,7 @@ def fig_auc_deltas(res, out):
 
 
 def fig_personality_alone(res, out):
+    """Figure 2: CV AUC of Big Five only vs sets A, B, C and C + Big Five."""
     d = pd.read_csv(res / 'followup' / 'personality_alone_auc.csv')
     d = d[d.model == 'LogisticRegression'].set_index('set').loc[list(SET_LABEL)]
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
@@ -102,6 +104,7 @@ def fig_personality_alone(res, out):
 
 
 def fig_power(res, out):
+    """Figure 3: detection rate of the CV and LR tests vs simulated effect size."""
     p = pd.read_csv(res / 'followup' / 'power_summary.csv')
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     for col, color, label in [('lr_detection_rate', BLUE, 'Likelihood-ratio test (in-sample)'),
@@ -125,6 +128,7 @@ def fig_power(res, out):
 
 
 def fig_cutoffs(res, out):
+    """Figure 4: Big Five AUC change (C contrast) at each salary cutoff."""
     d = pd.read_csv(res / 'robustness' / 'repeated_cv_deltas.csv')
     meta = json.loads((res / 'robustness' / 'robustness_metadata.json').read_text())
     d = d[(d.metric == 'auc') & d.contrast.str.startswith('C_plus') & (d.model != 'SVM_RBF')]
@@ -153,6 +157,7 @@ def fig_cutoffs(res, out):
 
 
 def fig_traits(res, out):
+    """Figure 5: % salary change per SD of each trait, controlling for set C."""
     d = pd.read_csv(res / 'robustness' / 'bigfive_log_salary_coefs.csv')
     d = d.iloc[::-1].reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(7.2, 3.0))
@@ -169,6 +174,7 @@ def fig_traits(res, out):
 
 
 def fig_subgroups(res, out):
+    """Figure 6: Big Five AUC change within college tiers and specialization families."""
     d = pd.read_csv(res / 'extensions' / 'subgroup_cv_deltas.csv')
     t = pd.read_csv(res / 'extensions' / 'subgroup_interaction_tests.csv').set_index('grouping')
     panels = {'college_tier': 'College tier', 'specialization': 'Specialization'}
@@ -203,6 +209,7 @@ def fig_subgroups(res, out):
 
 
 def fig_sample_size(res, out):
+    """Figure 7: detection rate of each test vs number of students."""
     p = pd.read_csv(res / 'extensions' / 'sample_size_power.csv')
     meta = json.loads((res / 'extensions' / 'extensions_metadata.json').read_text())
     eff, null = p[p.multiplier == 1], p[p.multiplier == 0]
@@ -234,6 +241,7 @@ def fig_sample_size(res, out):
 
 
 def fig_synthetic_structure(res, out):
+    """Figure 8: structure diagnostics of the synthetic vs AMEO data."""
     d = pd.read_csv(res / 'synthetic_vs_real' / 'data_diagnostics.csv').set_index('dataset')
     metrics = [('mean_abs_corr_soft_vs_log_salary', 'Soft-skill measures vs\nlog salary, mean |r|'),
                ('mean_r2_soft_explained_by_other_predictors',
@@ -258,6 +266,7 @@ def fig_synthetic_structure(res, out):
 
 
 def fig_synthetic_gains(res, out):
+    """Figure 9: soft-skill / Big Five AUC gains in synthetic vs AMEO data."""
     a = pd.read_csv(res / 'synthetic_vs_real' / 'matched_ablation.csv')
     sub = pd.read_csv(res / 'synthetic_vs_real' / 'ameo_n400_subsamples.csv')
     lr = a[a.model == 'LogisticRegression']
@@ -275,7 +284,7 @@ def fig_synthetic_gains(res, out):
     lo, hi, med = sub.auc_delta.quantile(.025), sub.auc_delta.quantile(.975), sub.auc_delta.median()
     ax.hlines(0, lo, hi, color=BLUE, lw=2, ls=(0, (2, 1.5)), zorder=2)
     ax.plot(med, 0, 'o', ms=7, color='white', mec=BLUE, mew=2, zorder=3)
-    ax.set_yticks(range(n)[::-1], [r[0] for r in rows] + [f'AMEO, random samples of N = 400'])
+    ax.set_yticks(range(n)[::-1], [r[0] for r in rows] + ['AMEO, random samples of N = 400'])
     ax.grid(axis='y', visible=False)
     ax.set_xlabel('Change in AUC from adding soft skills / Big Five, logistic regression\n'
                   '(95% corrected CI; dashed = middle 95% of 200 AMEO subsamples)')
@@ -285,6 +294,7 @@ def fig_synthetic_gains(res, out):
 
 
 def main():
+    """Parse arguments and draw every figure whose input files exist."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results', default='results')
     parser.add_argument('--out', default='results/figures')
